@@ -34,6 +34,9 @@ public class NMSAddon {
         if (instance != null) {
             return instance;
         }
+        if (InteractiveChat.version == null || !InteractiveChat.version.isSupported()) {
+            throw new IllegalStateException("This Enthusia build has NMS adapters only for Minecraft 26.2 and 26.3");
+        }
         try {
             Class<NMSAddonWrapper> nmsImplClass = (Class<NMSAddonWrapper>) Class.forName("com.loohp.interactivechatdiscordsrvaddon.nms." + InteractiveChat.version.name());
             instance = nmsImplClass.getConstructor().newInstance();

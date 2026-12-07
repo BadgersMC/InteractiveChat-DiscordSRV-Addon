@@ -1,21 +1,22 @@
-param([string]$JavaBin = '')
+param([string]$JavaBin = '', [Parameter(Mandatory=$true)][string]$InteractiveChatJar, [Parameter(Mandatory=$true)][string]$InteractiveChatSha256)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
 $taskOutput = Join-Path $taskRoot 'target/presentation-verification'
 New-Item -ItemType Directory -Force -Path $taskOutput | Out-Null
 $taskInputs = @(
     @{
-        Name = 'InteractiveChat-2026.1.2.0.jar'
-        Url = 'https://repo.loohpjames.com/repository/com/loohp/InteractiveChat/2026.1.2.0/InteractiveChat-2026.1.2.0.jar'
-        Hash = 'F076A84F16406D9827F247B8BC1948CA28618099B5B6E9F7F46CA20A07E194FA'
-    },
-    @{
         Name = 'DiscordSRV-Build-1.30.5.jar'
         Url = 'https://github.com/DiscordSRV/DiscordSRV/releases/download/v1.30.5/DiscordSRV-Build-1.30.5.jar'
         Hash = 'EF2FA1F2EB146C7C77412B7190A7DD33F1FC91282683FE45407739554C8AEFEF'
     }
 )
-$taskClasspath = @()
+if (-not (Test-Path -LiteralPath $InteractiveChatJar -PathType Leaf)) {
+    throw "Missing built modern InteractiveChat provider"
+}
+if ((Get-FileHash -LiteralPath $InteractiveChatJar -Algorithm SHA256).Hash -ne $InteractiveChatSha256) {
+    throw "Modern InteractiveChat provider checksum mismatch"
+}
+$taskClasspath = @((Resolve-Path -LiteralPath $InteractiveChatJar).Path)
 foreach ($taskInput in $taskInputs) {
     $taskPath = Join-Path $taskOutput $taskInput.Name
     if (-not (Test-Path -LiteralPath $taskPath)) {
@@ -37,7 +38,7 @@ $taskSources = @(
 ) | ForEach-Object { Join-Path $taskRoot $_ }
 $taskJavac = if ($JavaBin) { Join-Path $JavaBin 'javac.exe' } else { 'javac' }
 $taskJava = if ($JavaBin) { Join-Path $JavaBin 'java.exe' } else { 'java' }
-& $taskJavac --release 8 -cp ($taskClasspath -join [IO.Path]::PathSeparator) -d $taskClasses @taskSources
+& $taskJavac --release 25 -cp ($taskClasspath -join [IO.Path]::PathSeparator) -d $taskClasses @taskSources
 if ($LASTEXITCODE -ne 0) { throw 'Presentation compilation failed' }
 $taskClasspath = (@($taskClasses) + $taskClasspath) -join [IO.Path]::PathSeparator
 foreach ($taskProof in @('DiscordItemNamePresentationProof', 'DiscordPlainChatProof')) {
