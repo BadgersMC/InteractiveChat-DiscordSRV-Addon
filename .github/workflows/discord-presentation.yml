@@ -64,7 +64,7 @@ jobs:
         working-directory: target/modern-provider/ci/vendor/platformscheduler
         shell: bash
         run: |
-          sha256sum -c SHA256SUMS
+          sed 's/\r$//' SHA256SUMS | sha256sum -c -
           mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
             -Dfile=PlatformScheduler-1.0.0.jar -DpomFile=PlatformScheduler-1.0.0.pom
       - name: Build and install modern InteractiveChat provider
