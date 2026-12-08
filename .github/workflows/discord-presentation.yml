@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: BadgersMC/InteractiveChat
-          ref: 1cdf02ad7a3bdeb40e91b2810b345eb43edba028
+          ref: c2ab1f9ffbd498e7c061bbd047a72e140130bee1
           path: target/modern-provider
           persist-credentials: false
       - name: Install pinned PlatformScheduler into Maven Local
@@ -57,7 +57,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: BadgersMC/InteractiveChat
-          ref: 1cdf02ad7a3bdeb40e91b2810b345eb43edba028
+          ref: c2ab1f9ffbd498e7c061bbd047a72e140130bee1
           path: target/modern-provider
           persist-credentials: false
       - name: Install pinned PlatformScheduler into Maven Local
