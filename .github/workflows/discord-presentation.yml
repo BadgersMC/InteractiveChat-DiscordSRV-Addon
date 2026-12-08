@@ -27,9 +27,16 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: BadgersMC/InteractiveChat
-          ref: 651c9c402d7d005ba284413f94b8689e1c178855
+          ref: 1cdf02ad7a3bdeb40e91b2810b345eb43edba028
           path: target/modern-provider
           persist-credentials: false
+      - name: Install pinned PlatformScheduler into Maven Local
+        working-directory: target/modern-provider/ci/vendor/platformscheduler
+        shell: bash
+        run: |
+          sha256sum -c SHA256SUMS
+          mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+            -Dfile=PlatformScheduler-1.0.0.jar -DpomFile=PlatformScheduler-1.0.0.pom
       - name: Build and install modern InteractiveChat provider
         run: mvn -B -ntp -f target/modern-provider/pom.xml clean install
       - name: Validate modern reactor
@@ -50,9 +57,16 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: BadgersMC/InteractiveChat
-          ref: 651c9c402d7d005ba284413f94b8689e1c178855
+          ref: 1cdf02ad7a3bdeb40e91b2810b345eb43edba028
           path: target/modern-provider
           persist-credentials: false
+      - name: Install pinned PlatformScheduler into Maven Local
+        working-directory: target/modern-provider/ci/vendor/platformscheduler
+        shell: bash
+        run: |
+          sha256sum -c SHA256SUMS
+          mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+            -Dfile=PlatformScheduler-1.0.0.jar -DpomFile=PlatformScheduler-1.0.0.pom
       - name: Build and install modern InteractiveChat provider
         run: mvn -B -ntp -f target/modern-provider/pom.xml clean install
       - name: Compile presentation helpers and execute proof checks
