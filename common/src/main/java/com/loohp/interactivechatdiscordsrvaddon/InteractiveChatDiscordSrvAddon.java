@@ -303,6 +303,9 @@ public class InteractiveChatDiscordSrvAddon extends JavaPlugin implements Listen
 
     @Override
     public void onLoad() {
+        if (!com.loohp.interactivechat.utils.MCVersion.resolve().isSupported()) {
+            return;
+        }
         DiscordSRV.api.requireIntent(GatewayIntent.GUILD_MESSAGE_REACTIONS);
         DiscordSRV.api.subscribe(new DiscordCommandEvents());
     }
@@ -310,6 +313,12 @@ public class InteractiveChatDiscordSrvAddon extends JavaPlugin implements Listen
     @Override
     public void onEnable() {
         plugin = this;
+        if (InteractiveChat.version == null || !InteractiveChat.version.isSupported()
+                || InteractiveChat.plugin == null || !InteractiveChat.plugin.isEnabled()) {
+            getLogger().severe("The Enthusia Discord addon requires the enabled modern InteractiveChat provider on Minecraft 26.2 or 26.3.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         interactivechat = InteractiveChat.plugin;
         discordsrv = DiscordSRV.getPlugin();
         staffDiscordVisibility = new com.loohp.interactivechatdiscordsrvaddon.integration.EnthusiaStaffDiscordHook(this);
@@ -448,8 +457,12 @@ public class InteractiveChatDiscordSrvAddon extends JavaPlugin implements Listen
     @Override
     public void onDisable() {
         DiscordInteractionEvents.unregisterAll();
-        modelRenderer.close();
-        mediaReadingService.shutdown();
+        if (modelRenderer != null) {
+            modelRenderer.close();
+        }
+        if (mediaReadingService != null) {
+            mediaReadingService.shutdown();
+        }
         if (resourceManager != null) {
             resourceManager.close();
         }

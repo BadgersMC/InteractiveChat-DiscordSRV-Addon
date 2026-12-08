@@ -20,7 +20,6 @@
 
 package com.loohp.interactivechatdiscordsrvaddon.libs;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -68,7 +67,7 @@ public abstract class URLClassLoaderAccess {
      *
      * @param url the URL to add
      */
-    public abstract void addURL(@NonNull URL url);
+    public abstract void addURL(URL url);
 
     /**
      * Accesses using reflection, not supported on Java 9+.
@@ -97,7 +96,7 @@ public abstract class URLClassLoaderAccess {
         }
 
         @Override
-        public void addURL(@NonNull URL url) {
+        public void addURL(URL url) {
             try {
                 ADD_URL_METHOD.invoke(super.classLoader, url);
             } catch (ReflectiveOperationException e) {
@@ -171,7 +170,7 @@ public abstract class URLClassLoaderAccess {
         }
 
         @Override
-        public void addURL(@NonNull URL url) {
+        public void addURL(URL url) {
             if (this.unopenedURLs == null || this.pathURLs == null) {
                 URLClassLoaderAccess.throwError(new NullPointerException("unopenedURLs or pathURLs"));
             }
@@ -191,7 +190,7 @@ public abstract class URLClassLoaderAccess {
         }
 
         @Override
-        public void addURL(@NonNull URL url) {
+        public void addURL(URL url) {
             URLClassLoaderAccess.throwError(null);
         }
 

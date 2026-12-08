@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   reactor:
-    name: Complete multi-version Maven verification
+    name: Complete modern Maven verification
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -23,7 +23,25 @@ jobs:
           python-version: '3.12'
       - name: Reject duplicate Maven dependency coordinates
         run: python -m unittest discover -s scripts -p test_maven_models.py -v
-      - name: Build all adapters and execute presentation proofs
+      - name: Checkout exact modern InteractiveChat provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: BadgersMC/InteractiveChat
+          ref: c2ab1f9ffbd498e7c061bbd047a72e140130bee1
+          path: target/modern-provider
+          persist-credentials: false
+      - name: Install pinned PlatformScheduler into Maven Local
+        working-directory: target/modern-provider/ci/vendor/platformscheduler
+        shell: bash
+        run: |
+          sha256sum -c SHA256SUMS
+          mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+            -Dfile=PlatformScheduler-1.0.0.jar -DpomFile=PlatformScheduler-1.0.0.pom
+      - name: Build and install modern InteractiveChat provider
+        run: mvn -B -ntp -f target/modern-provider/pom.xml clean install
+      - name: Validate modern reactor
+        run: python -m unittest discover -s scripts -p test_modern_reactor.py -v
+      - name: Build both modern adapters and execute presentation proofs
         run: mvn --batch-mode --no-transfer-progress clean verify
   presentation:
     runs-on: windows-latest
@@ -35,6 +53,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Compile presentation helpers and execute 31 proof checks
+      - name: Checkout exact modern InteractiveChat provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: BadgersMC/InteractiveChat
+          ref: c2ab1f9ffbd498e7c061bbd047a72e140130bee1
+          path: target/modern-provider
+          persist-credentials: false
+      - name: Install pinned PlatformScheduler into Maven Local
+        working-directory: target/modern-provider/ci/vendor/platformscheduler
+        shell: bash
+        run: |
+          sed 's/\r$//' SHA256SUMS | sha256sum -c -
+          mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+            -Dfile=PlatformScheduler-1.0.0.jar -DpomFile=PlatformScheduler-1.0.0.pom
+      - name: Build and install modern InteractiveChat provider
+        run: mvn -B -ntp -f target/modern-provider/pom.xml clean install
+      - name: Compile presentation helpers and execute proof checks
         shell: pwsh
-        run: ./scripts/verify-discord-presentation.ps1
+        run: |
+          $jar = 'target/modern-provider/common/target/InteractiveChat-2026.1.3.0.1.jar'
+          if (-not (Test-Path $jar -PathType Leaf)) { throw 'Missing modern provider artifact' }
+          $hash = (Get-FileHash $jar -Algorithm SHA256).Hash
+          ./scripts/verify-discord-presentation.ps1 -InteractiveChatJar $jar -InteractiveChatSha256 $hash

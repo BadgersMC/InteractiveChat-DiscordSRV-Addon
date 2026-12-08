@@ -10,7 +10,7 @@ NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 class MavenModelTest(unittest.TestCase):
     def test_dependency_coordinates_are_unique(self):
         models = [ROOT / "pom.xml", *sorted(ROOT.glob("*/pom.xml"))]
-        self.assertEqual(46, len(models), "Check the complete declared reactor")
+        self.assertEqual(46, len(models), "Check all retained historical and active POMs")
         for model in models:
             root = ET.parse(model).getroot()
             for dependencies in root.findall(".//m:dependencies", NS):
